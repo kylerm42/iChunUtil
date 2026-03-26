@@ -56,9 +56,9 @@ public class ElementSharedSpace extends ElementFertile<Fragment<?>>
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
-        setScissor();
+        setScissor(graphics);
         elements.forEach(e -> e.render(graphics, mouseX, mouseY, partialTick));
-        resetScissorToParent();
+        resetScissorToParent(graphics);
     }
 
     @Override

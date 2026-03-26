@@ -46,7 +46,7 @@ if (isFabric || isForge || isNeoForge) {
     if (isFabric) {
         tasks.named("remapJar").configure {
             dependsOn "shadowJar"
-            inputFile = file(shadowJar.archivePath)
+            inputFile = shadowJar.archiveFile.get().asFile
         }
     }
     else {

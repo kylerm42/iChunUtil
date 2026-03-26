@@ -3,7 +3,7 @@ package me.ichun.mods.ichunutil.client.core;
 import me.ichun.mods.ichunutil.client.gui.bns.Theme;
 import me.ichun.mods.ichunutil.common.iChunUtil;
 import me.ichun.mods.ichunutil.common.util.StringUtil;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -21,9 +21,9 @@ import java.util.zip.ZipInputStream;
 
 public final class ResourceHelper
 {
-    public static final ResourceLocation TEX_TAMED_WOLF = ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_tame.png");
-    public static final ResourceLocation TEX_WOLF_COLLAR = ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_collar.png");
-    public static final ResourceLocation TEX_PIG = ResourceLocation.withDefaultNamespace("textures/entity/pig/pig.png");
+    public static final Identifier TEX_TAMED_WOLF = Identifier.withDefaultNamespace("textures/entity/wolf/wolf_tame.png");
+    public static final Identifier TEX_WOLF_COLLAR = Identifier.withDefaultNamespace("textures/entity/wolf/wolf_collar.png");
+    public static final Identifier TEX_PIG = Identifier.withDefaultNamespace("textures/entity/pig/pig.png");
 
     private static Path workingDir;
     private static Path themesDir;

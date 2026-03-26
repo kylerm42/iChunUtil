@@ -9,7 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,37 +20,37 @@ public abstract class Fragment<P extends Rectangle>
     implements Rectangle, Constrainable, ContainerEventHandler
 {
     //TODO convert these two to use TexDef - test with different resource packs
-    private static final ResourceLocation VANILLA_HORSE = ResourceLocation.withDefaultNamespace("textures/gui/container/horse.png"); //
-    private static final ResourceLocation HORSE = ResourceLocation.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/horse.png");
-    public ResourceLocation resourceHorse() { return renderMinecraftStyle() == 2 ? VANILLA_HORSE : HORSE; }
+    private static final Identifier VANILLA_HORSE = Identifier.withDefaultNamespace("textures/gui/container/horse.png"); //
+    private static final Identifier HORSE = Identifier.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/horse.png");
+    public Identifier resourceHorse() { return renderMinecraftStyle() == 2 ? VANILLA_HORSE : HORSE; }
 
-    private static final ResourceLocation VANILLA_TAB_ITEMS = ResourceLocation.withDefaultNamespace("textures/gui/container/creative_inventory/tab_items.png");
-    private static final ResourceLocation TAB_ITEMS = ResourceLocation.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/tab_items.png");
-    public ResourceLocation resourceTabItems() { return renderMinecraftStyle() == 2 ? VANILLA_TAB_ITEMS : TAB_ITEMS; }
+    private static final Identifier VANILLA_TAB_ITEMS = Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_items.png");
+    private static final Identifier TAB_ITEMS = Identifier.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/tab_items.png");
+    public Identifier resourceTabItems() { return renderMinecraftStyle() == 2 ? VANILLA_TAB_ITEMS : TAB_ITEMS; }
 
     public static final TextureDefinition TEXDEF_SCROLLER = new TextureDefinition(12D, 15D, 0, 12, 0, 15, 2, 2, 2, 10, 2, 13);
-    private static final ResourceLocation VANILLA_SCROLLER = ResourceLocation.withDefaultNamespace("textures/gui/sprites/container/creative_inventory/scroller.png");
-    private static final ResourceLocation SCROLLER = ResourceLocation.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/scroller.png");
-    public ResourceLocation resourceScroller() { return renderMinecraftStyle() == 2 ? VANILLA_SCROLLER : SCROLLER; }
+    private static final Identifier VANILLA_SCROLLER = Identifier.withDefaultNamespace("textures/gui/sprites/container/creative_inventory/scroller.png");
+    private static final Identifier SCROLLER = Identifier.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/scroller.png");
+    public Identifier resourceScroller() { return renderMinecraftStyle() == 2 ? VANILLA_SCROLLER : SCROLLER; }
 
     public static final TextureDefinition TEXDEF_UP = new TextureDefinition(32D, 32D, 3, 14, 3, 14, 0, 0, 3, 14, 3, 14);
-    private static final ResourceLocation VANILLA_UP = ResourceLocation.withDefaultNamespace("textures/gui/sprites/server_list/move_up.png");
-    private static final ResourceLocation UP = ResourceLocation.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/move_up.png");
-    public ResourceLocation resourceUp() { return renderMinecraftStyle() == 2 ? VANILLA_UP : UP; }
+    private static final Identifier VANILLA_UP = Identifier.withDefaultNamespace("textures/gui/sprites/server_list/move_up.png");
+    private static final Identifier UP = Identifier.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/move_up.png");
+    public Identifier resourceUp() { return renderMinecraftStyle() == 2 ? VANILLA_UP : UP; }
 
     public static final TextureDefinition TEXDEF_DOWN = new TextureDefinition(32D, 32D, 3, 14, 18, 29, 0, 0, 3, 14, 18, 29);
-    private static final ResourceLocation VANILLA_DOWN = ResourceLocation.withDefaultNamespace("textures/gui/sprites/server_list/move_down.png");
-    private static final ResourceLocation DOWN = ResourceLocation.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/move_down.png");
-    public ResourceLocation resourceDown() { return renderMinecraftStyle() == 2 ? VANILLA_DOWN : DOWN; }
+    private static final Identifier VANILLA_DOWN = Identifier.withDefaultNamespace("textures/gui/sprites/server_list/move_down.png");
+    private static final Identifier DOWN = Identifier.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/move_down.png");
+    public Identifier resourceDown() { return renderMinecraftStyle() == 2 ? VANILLA_DOWN : DOWN; }
 
     public static final TextureDefinition TEXDEF_BUTTON = new TextureDefinition(200D, 20D, 0, 200, 0, 20, 3, 3, 3, 197, 3, 17);
-    private static final ResourceLocation VANILLA_BUTTON = ResourceLocation.withDefaultNamespace("textures/gui/sprites/widget/button.png");
-    private static final ResourceLocation VANILLA_BUTTON_DISABLED = ResourceLocation.withDefaultNamespace("textures/gui/sprites/widget/button_disabled.png");
-    private static final ResourceLocation VANILLA_BUTTON_HIGHLIGHTED = ResourceLocation.withDefaultNamespace("textures/gui/sprites/widget/button_highlighted.png");
-    private static final ResourceLocation BUTTON = ResourceLocation.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/button.png");
-    private static final ResourceLocation BUTTON_DISABLED = ResourceLocation.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/button_disabled.png");
-    private static final ResourceLocation BUTTON_HIGHLIGHTED = ResourceLocation.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/button_highlighted.png");
-    public ResourceLocation resourceButton(Element.ButtonState state)
+    private static final Identifier VANILLA_BUTTON = Identifier.withDefaultNamespace("textures/gui/sprites/widget/button.png");
+    private static final Identifier VANILLA_BUTTON_DISABLED = Identifier.withDefaultNamespace("textures/gui/sprites/widget/button_disabled.png");
+    private static final Identifier VANILLA_BUTTON_HIGHLIGHTED = Identifier.withDefaultNamespace("textures/gui/sprites/widget/button_highlighted.png");
+    private static final Identifier BUTTON = Identifier.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/button.png");
+    private static final Identifier BUTTON_DISABLED = Identifier.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/button_disabled.png");
+    private static final Identifier BUTTON_HIGHLIGHTED = Identifier.fromNamespaceAndPath("ichunutil", "textures/gui/bns/vanilla/button_highlighted.png");
+    public Identifier resourceButton(Element.ButtonState state)
     {
         if(renderMinecraftStyle() == 1) // Vanilla style
         {
@@ -204,42 +204,38 @@ public abstract class Fragment<P extends Rectangle>
         return false;
     }
 
-    public void resetScissorToParent()
+    public void resetScissorToParent(GuiGraphics graphics)
     {
         if(parent instanceof Fragment<?> fragment)
         {
             if(!fragment.requireScissor())
             {
-                fragment.resetScissorToParent();
+                fragment.resetScissorToParent(graphics);
             }
             else
             {
-                fragment.setScissor();
+                fragment.setScissor(graphics);
             }
         }
         else
         {
-            endScissor();
+            endScissor(graphics);
         }
     }
 
-    public void setScissor()
+    public void setScissor(GuiGraphics graphics)
     {
-        drawBatch();
-        RenderHelper.startGlScissor(getLeft(), getTop(), width, height);
+        RenderHelper.startGlScissor(graphics, getLeft(), getTop(), width, height);
     }
 
-    public void endScissor()
+    public void endScissor(GuiGraphics graphics)
     {
-        drawBatch();
-        RenderHelper.endGlScissor();
+        RenderHelper.endGlScissor(graphics);
     }
 
     protected void drawBatch()
     {
-        //because we set/change scissor viewports, some stuff may not get rendered. End the batch rendering before we do something else.
-        //it's inefficient, but necessary.
-        RenderHelper.getBufferSource().endBatch();
+        //no-op in 1.21.11 — buffer management handled automatically by GuiGraphics
     }
 
     public void fill(GuiGraphics graphics, int[] colours, int border)
@@ -339,18 +335,18 @@ public abstract class Fragment<P extends Rectangle>
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) //pass down the mouse released to the focused event
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) //pass down the mouse released to the focused event
     {
         this.setDragging(false);
-        return getFocused() != null && getFocused().mouseReleased(mouseX, mouseY, button);
+        return getFocused() != null && getFocused().mouseReleased(event);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean wasFocused)
     {
-        if(isMouseOver(mouseX, mouseY)) //only return true if we're clicking on us
+        if(isMouseOver(event.x(), event.y())) //only return true if we're clicking on us
         {
-            boolean hasElement = ContainerEventHandler.super.mouseClicked(mouseX, mouseY, button); //this calls setDragging();
+            boolean hasElement = ContainerEventHandler.super.mouseClicked(event, wasFocused); //this calls setDragging();
             if(!hasElement && getFocused() instanceof Fragment)
             {
                 setFocused(null);

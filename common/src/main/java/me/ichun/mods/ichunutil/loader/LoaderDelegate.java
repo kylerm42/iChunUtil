@@ -4,7 +4,7 @@ import me.ichun.mods.ichunutil.common.config.ConfigBase;
 import me.ichun.mods.ichunutil.common.iChunUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.sounds.SoundEvent;
@@ -93,17 +93,17 @@ public interface LoaderDelegate
     boolean sendIMCMessage(String ourId, String modId, String sub, Supplier<?> thing);
 
     //Forge uses its own registries, else uses the built in ones
-    default Block registryBlock(ResourceLocation rl)
+    default Block registryBlock(Identifier rl)
     {
         return BuiltInRegistries.BLOCK.getValue(rl);
     }
 
-    default SoundEvent registrySoundEvents(ResourceLocation rl)
+    default SoundEvent registrySoundEvents(Identifier rl)
     {
         return BuiltInRegistries.SOUND_EVENT.getValue(rl);
     }
 
     //END registry block
 
-    void registerAddReloadListener(ResourceLocation id, PreparableReloadListener reloadListener);
+    void registerAddReloadListener(Identifier id, PreparableReloadListener reloadListener);
 }

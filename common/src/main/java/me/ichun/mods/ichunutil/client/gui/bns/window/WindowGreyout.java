@@ -6,6 +6,8 @@ import me.ichun.mods.ichunutil.client.gui.bns.window.view.View;
 import me.ichun.mods.ichunutil.client.render.RenderHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 
 import java.util.function.Consumer;
 
@@ -70,9 +72,9 @@ public class WindowGreyout<M extends Workspace<M>> extends Window<M, View<?>>
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    public boolean mouseClicked(MouseButtonEvent event, boolean wasFocused)
     {
-        if(!disableClickOut && isMouseOver(mouseX, mouseY))
+        if(!disableClickOut && isMouseOver(event.x(), event.y()))
         {
             parent.removeWindow(attachedWindow);
             parent.removeWindow(this);
@@ -86,13 +88,13 @@ public class WindowGreyout<M extends Workspace<M>> extends Window<M, View<?>>
     }
 
     @Override
-    public boolean keyPressed(int p_keyPressed_1_, int p_keyPressed_2_, int p_keyPressed_3_)
+    public boolean keyPressed(KeyEvent event)
     {
         return false;
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers)
+    public boolean keyReleased(net.minecraft.client.input.KeyEvent event)
     {
         return false;
     }

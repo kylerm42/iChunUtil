@@ -3,7 +3,7 @@ package me.ichun.mods.ichunutil.client.gui.bns;
 import com.google.common.io.ByteStreams;
 import me.ichun.mods.ichunutil.common.iChunUtil;
 import me.ichun.mods.ichunutil.common.util.StringUtil;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
@@ -100,7 +100,7 @@ public class Theme
             clz = clz.getSuperclass();
         }
 
-        Block block = iChunUtil.d().registryBlock(ResourceLocation.parse(INSTANCE.workspaceBlock));
+        Block block = iChunUtil.d().registryBlock(Identifier.parse(INSTANCE.workspaceBlock));
         if(block != null)
         {
             INSTANCE.block = block;

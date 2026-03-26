@@ -1,6 +1,5 @@
 package me.ichun.mods.ichunutil.client.gui.bns.window.view.element;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import me.ichun.mods.ichunutil.client.gui.bns.Fragment;
 import net.minecraft.client.gui.GuiGraphics;
 import org.apache.commons.lang3.function.TriConsumer;
@@ -26,10 +25,9 @@ public class ElementCheckbox extends ElementClickable<ElementCheckbox>
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
         super.render(graphics, mouseX, mouseY, partialTick);
-        PoseStack stack = graphics.pose();
         if(renderMinecraftStyle() > 0)
         {
-            renderMinecraftStyleButton(stack, getLeft(), getTop(), width, height, disabled || (parent.isDragging() && parent.getFocused() == this) ? ButtonState.CLICK : (hover ? ButtonState.HOVER : ButtonState.IDLE));
+            renderMinecraftStyleButton(graphics, getLeft(), getTop(), width, height, disabled || (parent.isDragging() && parent.getFocused() == this) ? ButtonState.CLICK : (hover ? ButtonState.HOVER : ButtonState.IDLE));
         }
         else
         {

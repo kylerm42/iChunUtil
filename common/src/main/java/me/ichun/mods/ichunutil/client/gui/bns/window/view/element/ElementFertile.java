@@ -33,11 +33,11 @@ public abstract class ElementFertile<P extends Fragment<?>> extends Element<P>
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean wasFocused)
     {
-        if(isMouseOver(mouseX, mouseY))
+        if(isMouseOver(event.x(), event.y()))
         {
-            boolean hasElement = defaultMouseClicked(mouseX, mouseY, button); //this calls setDragging();
+            boolean hasElement = defaultMouseClicked(event, wasFocused); //this calls setDragging();
             if(!hasElement && getFocused() instanceof Fragment)
             {
                 setFocused(null);

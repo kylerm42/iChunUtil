@@ -1,17 +1,15 @@
 package me.ichun.mods.ichunutil.client.gui.bns.window.view.element;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.platform.InputConstants;
 import me.ichun.mods.ichunutil.client.gui.bns.Fragment;
 import me.ichun.mods.ichunutil.client.gui.bns.TextureDefinition;
 import me.ichun.mods.ichunutil.client.render.RenderHelper;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
 
 import java.util.function.Consumer;
 
@@ -120,8 +118,6 @@ public class ElementScrollBar extends Element<Fragment<?>>
         {
             return;
         }
-        PoseStack stack = graphics.pose();
-
         int scrollBar = Math.max(8, (int)(getDistance() * scrollBarSize)); // the size of the scroll bar over the entire
         int space = getDistance() - scrollBar; //how much space we have.
         int preSpace = (int)(space * scrollProg);
@@ -133,75 +129,62 @@ public class ElementScrollBar extends Element<Fragment<?>>
             if(orientation == Orientation.VERTICAL)
             {
                 //draw scroll bar slot
-                VertexConsumer vertexConsumer = RenderHelper.startDrawBatch(resourceTabItems());
                 int i = height - 6;
                 int x = getTop() + 3;
                 while(i > 0)
                 {
                     int dist = Math.min(i, 106);
-                    RenderHelper.drawBatch(stack, vertexConsumer, getLeft(), x, 14, dist, 0, 174D / 256D, 188D / 256D, 20D / 256D, 126D / 256D); //draw body
+                    graphics.blit(resourceTabItems(), getLeft(), x, 14, dist, 174f / 256f, 20f / 256f, 188f / 256f, 126f / 256f); //draw body
                     i -= dist;
                     x += dist;
                 }
 
-                RenderHelper.drawBatch(stack, vertexConsumer, getLeft(), getTop()       , 14, 3, 0, 174D / 256D, 188D / 256D, 17D / 256D, 20D / 256D); //draw top
-                RenderHelper.drawBatch(stack, vertexConsumer, getLeft(), getBottom() - 3, 14, 3, 0, 174D / 256D, 188D / 256D, 126D / 256D, 129D / 256D); //draw bottom
-                RenderHelper.endDrawBatch();
+                graphics.blit(resourceTabItems(), getLeft(), getTop()       , 14, 3, 174f / 256f, 17f / 256f, 188f / 256f, 20f / 256f); //draw top
+                graphics.blit(resourceTabItems(), getLeft(), getBottom() - 3, 14, 3, 174f / 256f, 126f / 256f, 188f / 256f, 129f / 256f); //draw bottom
 
                 //draw scroll bar
-
-                //x, y, width, height
-                //getLeft(), getTop() + preSpace, 14, scrollBar
-
-                vertexConsumer = RenderHelper.startDrawBatch(resourceScroller());
                 i = scrollBar - 7 - 2;
                 x = getTop() + preSpace + 4 + 1;
                 while(i > 0)
                 {
                     int dist = Math.min(i, 8);
-                    RenderHelper.drawBatch(stack, vertexConsumer, getLeft() + 1, x, 12, dist, 0, texdefScroller.x1() / texdefScroller.width(), texdefScroller.x2() / texdefScroller.width(), 4D / texdefScroller.height(), (4 + dist) / texdefScroller.height()); //draw body
+                    graphics.blit(resourceScroller(), getLeft() + 1, x, 12, dist, (float)(texdefScroller.x1() / texdefScroller.width()), (float)(4D / texdefScroller.height()), (float)(texdefScroller.x2() / texdefScroller.width()), (float)((4 + dist) / texdefScroller.height())); //draw body
                     i -= dist;
                     x += dist;
                 }
 
-                RenderHelper.drawBatch(stack, vertexConsumer, getLeft() + 1, getTop() + preSpace + 1, 12, 4, 0, texdefScroller.x1() / texdefScroller.width(), texdefScroller.x2() / texdefScroller.width(), 0D / texdefScroller.height(), 4D / texdefScroller.height()); //draw top of scroll
-                RenderHelper.drawBatch(stack, vertexConsumer, getLeft() + 1, getTop() + preSpace + scrollBar - 3 - 1, 12, 3, 0, texdefScroller.x1() / texdefScroller.width(), texdefScroller.x2() / texdefScroller.width(), 12D / texdefScroller.height(), 15D / texdefScroller.height()); //draw bottom of scroll
-                RenderHelper.endDrawBatch();
+                graphics.blit(resourceScroller(), getLeft() + 1, getTop() + preSpace + 1, 12, 4, (float)(texdefScroller.x1() / texdefScroller.width()), 0f, (float)(texdefScroller.x2() / texdefScroller.width()), (float)(4D / texdefScroller.height())); //draw top of scroll
+                graphics.blit(resourceScroller(), getLeft() + 1, getTop() + preSpace + scrollBar - 3 - 1, 12, 3, (float)(texdefScroller.x1() / texdefScroller.width()), (float)(12D / texdefScroller.height()), (float)(texdefScroller.x2() / texdefScroller.width()), (float)(15D / texdefScroller.height())); //draw bottom of scroll
             }
             else
             {
                 //draw scroll bar slot
-                VertexConsumer vertexConsumer = RenderHelper.startDrawBatch(resourceTabItems());
                 int i = width - 6;
                 int x = getLeft() + 3;
                 while(i > 0)
                 {
                     int dist = Math.min(i, 106);
-                    drawBatch(stack, vertexConsumer, x, getTop(), dist, 14, 0, 174D / 256D, 188D / 256D, 20D / 256D, 126D / 256D); //draw body
+                    graphics.blit(resourceTabItems(), x, getTop(), dist, 14, 174f / 256f, 20f / 256f, 188f / 256f, 126f / 256f); //draw body
                     i -= dist;
                     x += dist;
                 }
 
-                drawBatch(stack, vertexConsumer, getLeft(), getTop(), 3, 14, 0, 174D / 256D, 188D / 256D, 17D / 256D, 20D / 256D); //draw top
-                drawBatch(stack, vertexConsumer, getRight() - 3, getTop(), 3, 14, 0, 174D / 256D, 188D / 256D, 126D / 256D, 129D / 256D); //draw bottom
+                graphics.blit(resourceTabItems(), getLeft(), getTop(), 3, 14, 174f / 256f, 17f / 256f, 188f / 256f, 20f / 256f); //draw top
+                graphics.blit(resourceTabItems(), getRight() - 3, getTop(), 3, 14, 174f / 256f, 126f / 256f, 188f / 256f, 129f / 256f); //draw bottom
 
                 //draw scroll bar
-                vertexConsumer = RenderHelper.startDrawBatch(resourceScroller());
-
-                //x, y, width, height
-                //getLeft() + preSpace, getTop(), scrollBar, 14
                 i = scrollBar - 7 - 2;
                 x = getLeft() + preSpace + 4 + 1;
                 while(i > 0)
                 {
                     int dist = Math.min(i, 8);
-                    drawBatch(stack, vertexConsumer, x, getTop() + 1, dist, 12, 0, texdefScroller.x1() / texdefScroller.width(), texdefScroller.x2() / texdefScroller.width(), 4D / texdefScroller.height(), (4 + dist) / texdefScroller.height()); //draw body
+                    graphics.blit(resourceScroller(), x, getTop() + 1, dist, 12, (float)(texdefScroller.x1() / texdefScroller.width()), (float)(4D / texdefScroller.height()), (float)(texdefScroller.x2() / texdefScroller.width()), (float)((4 + dist) / texdefScroller.height())); //draw body
                     i -= dist;
                     x += dist;
                 }
 
-                drawBatch(stack, vertexConsumer, getLeft() + preSpace + 1, getTop() + 1, 4, 12, 0, texdefScroller.x1() / texdefScroller.width(), texdefScroller.x2() / texdefScroller.width(), 0D / texdefScroller.height(), 4D / texdefScroller.height()); //draw top of scroll
-                drawBatch(stack, vertexConsumer, getLeft() + preSpace + scrollBar - 3 - 1, getTop() + 1, 3, 12, 0, texdefScroller.x1() / texdefScroller.width(), texdefScroller.x2() / texdefScroller.width(), 12D / texdefScroller.height(), 15D / texdefScroller.height()); //draw bottom of scroll
+                graphics.blit(resourceScroller(), getLeft() + preSpace + 1, getTop() + 1, 4, 12, (float)(texdefScroller.x1() / texdefScroller.width()), 0f, (float)(texdefScroller.x2() / texdefScroller.width()), (float)(4D / texdefScroller.height())); //draw top of scroll
+                graphics.blit(resourceScroller(), getLeft() + preSpace + scrollBar - 3 - 1, getTop() + 1, 3, 12, (float)(texdefScroller.x1() / texdefScroller.width()), (float)(12D / texdefScroller.height()), (float)(texdefScroller.x2() / texdefScroller.width()), (float)(15D / texdefScroller.height())); //draw bottom of scroll
             }
         }
         else
@@ -235,29 +218,29 @@ public class ElementScrollBar extends Element<Fragment<?>>
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean wasFocused)
     {
-        if(isMouseOver(mouseX, mouseY))
+        if(isMouseOver(event.x(), event.y()))
         {
-            pos = new MousePos((int)mouseX, (int)mouseY);
+            pos = new MousePos((int)event.x(), (int)event.y());
             return true;
         }
         return false;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double distX, double distY)
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double distX, double distY)
     {
         if(pos != null)
         {
             int moved;
             if(orientation == Orientation.VERTICAL)
             {
-                moved = (int)mouseY - pos.y;
+                moved = (int)event.y() - pos.y;
             }
             else
             {
-                moved = (int)mouseX - pos.x;
+                moved = (int)event.x() - pos.x;
             }
 
             if(moved != 0)
@@ -265,8 +248,8 @@ public class ElementScrollBar extends Element<Fragment<?>>
                 setScrollProg(scrollProg + (moved / (getDistance() * (1.0F - scrollBarSize))));
             }
 
-            pos.x = (int)mouseX;
-            pos.y = (int)mouseY;
+            pos.x = (int)event.x();
+            pos.y = (int)event.y();
             return true;
         }
         return false;
@@ -277,11 +260,13 @@ public class ElementScrollBar extends Element<Fragment<?>>
     {
         if(isMouseOver(mouseX, mouseY) && scrollBarSize < 1F)
         {
-            if(Screen.hasShiftDown())
+            boolean shiftDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RSHIFT);
+            boolean ctrlDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RCONTROL);
+            if(shiftDown)
             {
                 setScrollProg((float)scrollY * -100F);
             }
-            else if(Screen.hasControlDown())
+            else if(ctrlDown)
             {
                 setScrollProg(scrollProg + (float)(scrollY * -(1 / 100D)));
             }
@@ -300,12 +285,12 @@ public class ElementScrollBar extends Element<Fragment<?>>
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event)
     {
         pos = null;
-        super.mouseReleased(mouseX, mouseY, button); // unsets dragging;
+        super.mouseReleased(event); // unsets dragging;
         parent.setFocused(null); //we're a one time click, stop focusing on us
-        return getFocused() != null && getFocused().mouseReleased(mouseX, mouseY, button);
+        return getFocused() != null && getFocused().mouseReleased(event);
     }
 
     @Override
@@ -338,13 +323,5 @@ public class ElementScrollBar extends Element<Fragment<?>>
         return orientation == Orientation.HORIZONTAL && scrollBarSize < 1F ? 14 : orientation == Orientation.VERTICAL ? 10000 : 0;
     }
 
-    private static void drawBatch(PoseStack stack, VertexConsumer vertexConsumer, double posX, double posY, double width, double height, double zLevel, double u1, double u2, double v1, double v2) //In case you're wondering, yes this function is actually different from RenderHelper's -Past iChun
-    {
-        //The u and v coords are different from RenderHelper#drawBatch
-        Matrix4f matrix = stack.last().pose();
-        vertexConsumer.addVertex(matrix, (float)posX, (float)(posY + height), (float)zLevel)          .setUv((float)u2, (float)v1).setColor(1F, 1F, 1F, 1F);
-        vertexConsumer.addVertex(matrix, (float)(posX + width), (float)(posY + height), (float)zLevel).setUv((float)u2, (float)v2).setColor(1F, 1F, 1F, 1F);
-        vertexConsumer.addVertex(matrix, (float)(posX + width), (float)posY, (float)zLevel)           .setUv((float)u1, (float)v2).setColor(1F, 1F, 1F, 1F);
-        vertexConsumer.addVertex(matrix, (float)posX, (float)posY, (float)zLevel)                     .setUv((float)u1, (float)v1).setColor(1F, 1F, 1F, 1F);
-    }
 }
+

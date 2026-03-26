@@ -9,13 +9,11 @@ import me.ichun.mods.ichunutil.client.gui.bns.window.view.element.ElementList;
 import me.ichun.mods.ichunutil.client.gui.bns.window.view.element.ElementScrollBar;
 import me.ichun.mods.ichunutil.client.gui.bns.window.view.element.ElementTextField;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -31,7 +29,7 @@ public class ViewEditList<W extends Window<?,?>, I> extends View<W>
     }
 
     @SuppressWarnings("unchecked")
-    public ViewEditList(@NotNull W parent, @NotNull String s, @NotNull List<I> objectList, @NotNull Predicate<String> validator, @NotNull Consumer<ElementList<ViewEditList<W, I>, I>> responder, @Nullable BiFunction<String, Integer, FormattedCharSequence> textFormatter)
+    public ViewEditList(@NotNull W parent, @NotNull String s, @NotNull List<I> objectList, @NotNull Predicate<String> validator, @NotNull Consumer<ElementList<ViewEditList<W, I>, I>> responder, @Nullable Object textFormatterIgnored)
     {
         super(parent, s);
         this.objectList = objectList;
@@ -109,14 +107,14 @@ public class ViewEditList<W extends Window<?,?>, I> extends View<W>
                         {
                             String ori = oriText.getText();
                             ElementList.Item<I> item = list.addItem(oriItem.getObject());
-                            setTextField(item, ori, oriText.getValidator(), oriText.getResponder(), textFormatter).init();
+                            setTextField(item, ori, oriText.getValidator(), oriText.getResponder()).init();
                             anyResponder = oriText.getResponder();
                         }
                     }
                     if(anyResponder != null)
                     {
                         ElementList.Item<I> item = list.addItem(null);
-                        setTextField(item, "", validatorFinal, anyResponder, textFormatter).init();
+                        setTextField(item, "", validatorFinal, anyResponder).init();
                     }
                 }
                 else if(!((ElementTextField)list.items.get(list.items.size() - 1).elements.get(0)).getText().isEmpty()) //if the last field is not empty, add another empty field
@@ -124,7 +122,7 @@ public class ViewEditList<W extends Window<?,?>, I> extends View<W>
                     if(anyResponder != null)
                     {
                         ElementList.Item<I> item = list.addItem(null);
-                        setTextField(item, "", validatorFinal, anyResponder, textFormatter).init();
+                        setTextField(item, "", validatorFinal, anyResponder).init();
                     }
                 }
                 list.resize(Minecraft.getInstance(), list.getParentWidth(), list.getParentHeight());
@@ -136,25 +134,21 @@ public class ViewEditList<W extends Window<?,?>, I> extends View<W>
         {
             String ori = o1.toString();
             ElementList.Item<I> item = list.addItem(o1);
-            setTextField(item, ori, validator, sharedResponder, textFormatter);
+            setTextField(item, ori, validator, sharedResponder);
         }
 
         //Add a new empty line
         ElementList.Item<I> item = list.addItem((I)null);
-        setTextField(item, "", validator, sharedResponder, textFormatter);
+        setTextField(item, "", validator, sharedResponder);
         elements.add(list);
     }
 
-    private ElementTextField setTextField(ElementList.Item<I> item, String text, Predicate<String> validator, Consumer<String> responder, BiFunction<String, Integer, FormattedCharSequence> textFormatter)
+    private ElementTextField setTextField(ElementList.Item<I> item, String text, Predicate<String> validator, Consumer<String> responder)
     {
         ElementTextField textField = new ElementTextField(item);
         textField.setDefaultText(text);
         textField.setValidator(validator);
         textField.setResponder(responder);
-        if(textFormatter != null)
-        {
-            textField.setTextFormatter(textFormatter);
-        }
         textField.setConstraint(Constraint.matchParent(textField, item, item.getBorderSize()));
         item.addElement(textField);
         return textField;

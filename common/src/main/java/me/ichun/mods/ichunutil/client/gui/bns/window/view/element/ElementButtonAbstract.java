@@ -1,7 +1,5 @@
 package me.ichun.mods.ichunutil.client.gui.bns.window.view.element;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import me.ichun.mods.ichunutil.client.gui.bns.Fragment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
@@ -34,15 +32,12 @@ public abstract class ElementButtonAbstract<T extends ElementButtonAbstract<T>> 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
         super.render(graphics, mouseX, mouseY, partialTick);
         if(renderBackground)
         {
-            PoseStack stack = graphics.pose();
             if(renderMinecraftStyle() > 0)
             {
-                renderMinecraftStyleButton(stack, getLeft(), getTop(), width, height, disabled || parent.isDragging() && parent.getFocused() == this ? ButtonState.CLICK : hover ? ButtonState.HOVER : ButtonState.IDLE);
+                renderMinecraftStyleButton(graphics, getLeft(), getTop(), width, height, disabled || parent.isDragging() && parent.getFocused() == this ? ButtonState.CLICK : hover ? ButtonState.HOVER : ButtonState.IDLE);
             }
             else
             {

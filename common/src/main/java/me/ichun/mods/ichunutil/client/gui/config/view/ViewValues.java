@@ -11,6 +11,8 @@ import me.ichun.mods.ichunutil.client.key.KeyBind;
 import me.ichun.mods.ichunutil.common.config.ConfigBase;
 import me.ichun.mods.ichunutil.common.config.annotations.Prop;
 import me.ichun.mods.ichunutil.common.iChunUtil;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.resources.language.I18n;
 import org.jetbrains.annotations.NotNull;
 
@@ -132,8 +134,9 @@ public class ViewValues extends View<WindowGeneric<WorkspaceConfigs, ViewValues>
                                 }
                                 else
                                 {
-                                    e.mouseClicked(e.getCenterX(), e.getCenterY(), 0);
-                                    e.mouseReleased(e.getCenterX(), e.getCenterY(), 0);
+                                    MouseButtonEvent syntheticEvent = new MouseButtonEvent(e.getCenterX(), e.getCenterY(), new MouseButtonInfo(0, 0));
+                                    e.mouseClicked(syntheticEvent, false);
+                                    e.mouseReleased(syntheticEvent);
                                 }
                             }
 

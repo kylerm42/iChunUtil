@@ -3,7 +3,6 @@ package me.ichun.mods.ichunutil.client.gui.bns;
 import com.google.common.base.Splitter;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import me.ichun.mods.ichunutil.client.gui.bns.constraint.Constraint;
 import me.ichun.mods.ichunutil.client.gui.bns.window.Window;
 import me.ichun.mods.ichunutil.client.gui.bns.window.WindowDock;
@@ -20,10 +19,12 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.util.ARGB;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -94,7 +95,7 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
             windows.forEach(Fragment::init);
         }
 
-        this.resize(this.minecraft, this.width, this.height); //This will resize the window in the event another screen returns to ours
+        this.resize(this.width, this.height); //This will resize the window in the event another screen returns to ours
     }
 
     public boolean hasInit()
@@ -103,16 +104,14 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
     }
 
     @Override
-    public void resize(Minecraft mc, int width, int height)
+    public void resize(int width, int height)
     {
-        this.minecraft = mc;
-        this.font = mc.font;
         this.width = width;
         this.height = height;
         this.setFocused(null);
 
         //resize windows
-        windows.forEach(window -> window.resize(mc, width, height));
+        windows.forEach(window -> window.resize(minecraft, width, height));
     }
 
     @Override
@@ -127,7 +126,7 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
     public void removed()
     {
         //This is called when the screen is removed/unset from MC's main screen
-        GLFW.glfwSetCursor(this.minecraft.getWindow().getWindow(), 0);
+        GLFW.glfwSetCursor(this.minecraft.getWindow().handle(), 0);
     }
 
     @Override
@@ -166,7 +165,7 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
     {
         cursorState = CURSOR_ARROW;
 
-        graphics.pose().pushPose();
+        graphics.pose().pushMatrix();
 
         renderBackground(graphics, mouseX, mouseY, partialTick);
 
@@ -176,9 +175,9 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
 
         resetBackground();
 
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
 
-        GLFW.glfwSetCursor(this.minecraft.getWindow().getWindow(), cursorState);
+        GLFW.glfwSetCursor(this.minecraft.getWindow().handle(), cursorState);
     }
 
     @Override
@@ -204,7 +203,6 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
         for(int i = windows.size() - 1; i >= 0; i--)
         {
             Window<W,?> window = windows.get(i);
-            graphics.pose().translate(0D, 0D, 10D);
             window.render(graphics, mouseX, mouseY, partialTick);
         }
     }
@@ -246,7 +244,7 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
             {
                 textLines.add(Component.literal(s));
             }
-            graphics.renderTooltip(font, textLines, Optional.empty(), mouseX, mouseY);
+            graphics.renderTooltip(font, textLines.stream().map(c -> ClientTooltipComponent.create(c.getVisualOrderText())).collect(java.util.stream.Collectors.toList()), mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, Identifier.withDefaultNamespace("tooltip"));
         }
         else //Mostly taken from GuiUtils
         {
@@ -356,24 +354,15 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
                 tooltipY = screenHeight - tooltipHeight - 4;
             }
 
-            PoseStack stack = graphics.pose();
-            final int zLevel = 400;
-            stack.pushPose();
-            Matrix4f mat = stack.last().pose();
-
-            RenderHelper.drawColour(graphics, getTheme().windowBorderActive, 255, tooltipX - 3, tooltipY - 3, tooltipTextWidth + 6, tooltipHeight + 6, zLevel);
-            RenderHelper.drawColour(graphics, getTheme().windowBackground, 255, tooltipX - 2, tooltipY - 2, tooltipTextWidth + 4, tooltipHeight + 4, zLevel);
-
-            stack.translate(0.0D, 0.0D, zLevel);
-
-            int tooltipTop = tooltipY;
+            RenderHelper.drawColour(graphics, getTheme().windowBorderActive, 255, tooltipX - 3, tooltipY - 3, tooltipTextWidth + 6, tooltipHeight + 6, 0);
+            RenderHelper.drawColour(graphics, getTheme().windowBackground, 255, tooltipX - 2, tooltipY - 2, tooltipTextWidth + 4, tooltipHeight + 4, 0);
 
             for (int lineNumber = 0; lineNumber < textLines.size(); ++lineNumber)
             {
                 FormattedText line = textLines.get(lineNumber);
                 if(line != null)
                 {
-                    font.drawInBatch(Language.getInstance().getVisualOrder(line), (float)tooltipX, (float)tooltipY, -1, true, mat, RenderHelper.getBufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
+                    graphics.drawString(font, Language.getInstance().getVisualOrder(line), tooltipX, tooltipY, -1, true);
                 }
 
                 if (lineNumber + 1 == titleLinesCount)
@@ -383,10 +372,6 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
 
                 tooltipY += 10;
             }
-
-            stack.popPose();
-
-            graphics.flush();
         }
     }
 
@@ -448,16 +433,16 @@ public abstract class Workspace<W extends Workspace<W>> extends Screen
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double distX, double distY)
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double distX, double distY)
     {
-        return super.mouseDragged(mouseX, mouseY, button, distX, distY);
+        return super.mouseDragged(event, distX, distY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event)
     {
         this.setDragging(false);
-        return getFocused() != null && getFocused().mouseReleased(mouseX, mouseY, button);
+        return getFocused() != null && getFocused().mouseReleased(event);
     }
 
     public boolean isObstructed(Window<W,?> window, double mouseX, double mouseY)

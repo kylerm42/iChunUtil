@@ -1,8 +1,7 @@
 package me.ichun.mods.ichunutil.client.gui.bns.window.view.element;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import me.ichun.mods.ichunutil.client.gui.bns.Fragment;
+import org.joml.Matrix3x2fStack;
 import me.ichun.mods.ichunutil.client.gui.bns.Theme;
 import net.minecraft.client.gui.GuiGraphics;
 import org.apache.commons.lang3.function.TriConsumer;
@@ -37,11 +36,11 @@ public class ElementToggleRotatable extends ElementToggleAbstract<ElementToggleR
         {
             String s = reString(text, (rotationCount % 2 != 0 ? height : width) - 4);
 
-            PoseStack stack = graphics.pose();
-            stack.pushPose();
-            stack.translate(getLeft() + (width / 2F), getTop() + (height / 2F), 0F);
-            stack.mulPose(Axis.ZP.rotationDegrees(90F * rotationCount));
-            stack.translate(- getFontRenderer().width(s) / 2F,  - (getFontRenderer().lineHeight) / 2F + 1, 0F);
+            Matrix3x2fStack stack = graphics.pose();
+            stack.pushMatrix();
+            stack.translate(getLeft() + (width / 2F), getTop() + (height / 2F));
+            stack.rotate((float)Math.toRadians(90F * rotationCount));
+            stack.translate(- getFontRenderer().width(s) / 2F,  - (getFontRenderer().lineHeight) / 2F + 1);
 
             //draw the text
             if(renderMinecraftStyle() > 0)
@@ -53,7 +52,7 @@ public class ElementToggleRotatable extends ElementToggleAbstract<ElementToggleR
                 graphics.drawString(getFontRenderer(), s, 0, 0, Theme.getAsHex(toggleState ? getTheme().font : getTheme().fontDim), false);
             }
 
-            stack.popPose();
+            stack.popMatrix();
         }
     }
 

@@ -6,7 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.client.gui.screens.Screen;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -87,9 +88,9 @@ public class ElementScrollView extends ElementFertile<Fragment<?>>
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
-        setScissor();
+        setScissor(graphics);
         elements.forEach(item -> item.render(graphics, mouseX, mouseY, partialTick));
-        resetScissorToParent();
+        resetScissorToParent(graphics);
     }
 
     @Override
@@ -104,7 +105,8 @@ public class ElementScrollView extends ElementFertile<Fragment<?>>
             }
             else
             {
-                if(Screen.hasShiftDown())
+                boolean shiftDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RSHIFT);
+                if(shiftDown)
                 {
                     if(scrollHori != null)
                     {

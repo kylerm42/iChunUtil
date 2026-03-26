@@ -104,19 +104,19 @@ public class WindowDock<W extends Workspace<W>> extends Window<W, View<?>>
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean wasFocused)
     {
         return false;
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event)
     {
         return false;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double distX, double distY)
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double distX, double distY)
     {
         return false;
     }

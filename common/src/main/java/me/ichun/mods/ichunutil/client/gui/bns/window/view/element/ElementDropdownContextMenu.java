@@ -1,7 +1,5 @@
 package me.ichun.mods.ichunutil.client.gui.bns.window.view.element;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import me.ichun.mods.ichunutil.client.gui.bns.Fragment;
 import me.ichun.mods.ichunutil.client.gui.bns.TextureDefinition;
 import me.ichun.mods.ichunutil.client.gui.bns.contextmenu.IContextMenu;
@@ -9,6 +7,7 @@ import me.ichun.mods.ichunutil.client.gui.bns.window.WindowContextMenu;
 import me.ichun.mods.ichunutil.client.render.RenderHelper;
 import me.ichun.mods.ichunutil.common.util.StringUtil;
 import net.minecraft.client.gui.GuiGraphics;
+import org.joml.Matrix3x2fStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -41,20 +40,17 @@ public class ElementDropdownContextMenu<I> extends ElementClickable<ElementDropd
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
         super.render(graphics, mouseX, mouseY, partialTick);
-        PoseStack stack = graphics.pose();
+        Matrix3x2fStack stack = graphics.pose();
         if(renderMinecraftStyle() > 0)
         {
             RenderHelper.drawColour(graphics, -6250336, 255, getLeft(), getTop(), width - ElementNumberInput.BUTTON_WIDTH, height, 0);
             RenderHelper.drawColour(graphics, -16777216, 255, getLeft() + 1, getTop() + 1, width - 2 - ElementNumberInput.BUTTON_WIDTH, height - 2, 0);
 
-            RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-
-
-            renderMinecraftStyleButton(stack, getRight() - ElementNumberInput.BUTTON_WIDTH, getTop(), ElementNumberInput.BUTTON_WIDTH, (int)(height), disabled || parent.isDragging() && parent.getFocused() == this ? ButtonState.CLICK : hover ? ButtonState.HOVER : ButtonState.IDLE);
+            renderMinecraftStyleButton(graphics, getRight() - ElementNumberInput.BUTTON_WIDTH, getTop(), ElementNumberInput.BUTTON_WIDTH, (int)(height), disabled || parent.isDragging() && parent.getFocused() == this ? ButtonState.CLICK : hover ? ButtonState.HOVER : ButtonState.IDLE);
 
             double[] coords = TEXDEF_DOWN.getCoords(TextureDefinition.DrawType.FILL);
             int size = 4;
-            RenderHelper.draw(resourceDown(), stack, getRight() - size - 3, getTop() + (height / 2d) - size / 2d, size, size, 0, coords[0], coords[1], coords[2], coords[3]); //down icon
+            RenderHelper.draw(graphics, resourceDown(), getRight() - size - 3, getTop() + (height / 2d) - size / 2d, size, size, 0, coords[0], coords[1], coords[2], coords[3]); //down icon
         }
         else
         {
@@ -75,11 +71,11 @@ public class ElementDropdownContextMenu<I> extends ElementClickable<ElementDropd
                 colour = getTheme().elementInputBorder;
             }
             RenderHelper.drawColour(graphics, colour[0], colour[1], colour[2], 255, getRight() - ElementNumberInput.BUTTON_WIDTH, getTop(), ElementNumberInput.BUTTON_WIDTH, height, 0);
-            stack.pushPose();
+            stack.pushMatrix();
             float scale = 0.5F;
-            stack.scale(scale, scale, scale);
+            stack.scale(scale, scale);
             drawString(graphics, "\u25BC", (getRight() - ElementNumberInput.BUTTON_WIDTH + 4) / scale, (getTop() + 2.5F + (float)((height / 2d) - getFontRenderer().lineHeight / 2d)) / scale);
-            stack.popPose();
+            stack.popMatrix();
         }
         if(!text.isEmpty())
         {
@@ -97,9 +93,15 @@ public class ElementDropdownContextMenu<I> extends ElementClickable<ElementDropd
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event)
     {
-        return super.mouseReleased(mouseX, mouseY, button == 1 ? 0 : button);
+        // Treat right-click release as left-click release for this element
+        if(event.button() == 1)
+        {
+            net.minecraft.client.input.MouseButtonEvent remapped = new net.minecraft.client.input.MouseButtonEvent(event.x(), event.y(), new net.minecraft.client.input.MouseButtonInfo(0, event.modifiers()));
+            return super.mouseReleased(remapped);
+        }
+        return super.mouseReleased(event);
     }
 
     @Override

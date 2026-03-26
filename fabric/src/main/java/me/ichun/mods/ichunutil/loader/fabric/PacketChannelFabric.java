@@ -13,7 +13,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +25,7 @@ import java.util.Collection;
 public class PacketChannelFabric extends PacketChannel
 {
     @SafeVarargs
-    public PacketChannelFabric(ResourceLocation name, Class<? extends AbstractPacket>... packetTypes)
+    public PacketChannelFabric(Identifier name, Class<? extends AbstractPacket>... packetTypes)
     {
         super(name, packetTypes);
 
@@ -87,7 +87,7 @@ public class PacketChannelFabric extends PacketChannel
     public static class ClientClassloaderHaxor
     {
         @Environment(EnvType.CLIENT)
-        public static void registerClientReceiver(ResourceLocation channelId)
+        public static void registerClientReceiver(Identifier channelId)
         {
             ClientPlayNetworking.registerGlobalReceiver(new CustomPacketPayload.Type<PacketPayload>(channelId),
                 (payload, context) -> payload.process(iChunUtil.eC().getPlayer()).ifPresent(r -> context.client().execute(r)));

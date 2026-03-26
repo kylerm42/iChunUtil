@@ -1,9 +1,11 @@
 package me.ichun.mods.ichunutil.client.gui.bns.window.view.element;
 
 import me.ichun.mods.ichunutil.client.gui.bns.Fragment;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import org.apache.commons.lang3.function.TriConsumer;
@@ -54,19 +56,19 @@ public abstract class ElementClickable<T extends ElementClickable<T>> extends El
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    public boolean mouseReleased(MouseButtonEvent event)
     {
-        boolean flag = super.mouseReleased(mouseX, mouseY, button); // unsets dragging;
+        boolean flag = super.mouseReleased(event); // unsets dragging;
         parent.setFocused(null); //we're a one time click, stop focusing on us
-        if(!disabled && isMouseOver(mouseX, mouseY))
+        if(!disabled && isMouseOver(event.x(), event.y()))
         {
-            if(button == 0) // lmb
+            if(event.button() == 0) // lmb
             {
-                trigger(mouseX, mouseY);
+                trigger(event.x(), event.y());
             }
-            else if(rightClickCallback != null && button == 1)
+            else if(rightClickCallback != null && event.button() == 1)
             {
-                triggerRMB(mouseX, mouseY);
+                triggerRMB(event.x(), event.y());
             }
         }
         return flag;
@@ -97,11 +99,12 @@ public abstract class ElementClickable<T extends ElementClickable<T>> extends El
     public void onRightClickRelease() {}
 
     @Override
-    public boolean keyPressed(int key, int scancode, int listener)
+    public boolean keyPressed(KeyEvent event)
     {
-        if(!disabled && (key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER))
+        if(!disabled && (event.key() == GLFW.GLFW_KEY_SPACE || event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER))
         {
-            if(Screen.hasControlDown())
+            boolean ctrlDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LCONTROL) || InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RCONTROL);
+            if(ctrlDown)
             {
                 triggerRMB(getCenterX(), getCenterY());
             }

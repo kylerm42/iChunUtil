@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.storage.LevelResource;
@@ -31,7 +31,7 @@ import java.util.Map;
 public final class FabricConfigLoader
 {
     private static final Map<ConfigBase.Type, ArrayList<ConfigBase>> REGISTERED_CONFIGS = Collections.synchronizedMap(new EnumMap<>(ConfigBase.Type.class));
-    private static final PacketChannelFabric CHANNEL = new PacketChannelFabric(ResourceLocation.fromNamespaceAndPath(iChunUtil.MOD_ID, "config"), PacketConfig.class);
+    private static final PacketChannelFabric CHANNEL = new PacketChannelFabric(Identifier.fromNamespaceAndPath(iChunUtil.MOD_ID, "config"), PacketConfig.class);
 
     private static Path currentServerConfigPath = null;
 

@@ -1,8 +1,6 @@
 package me.ichun.mods.ichunutil.client.gui.bns.window;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import me.ichun.mods.ichunutil.client.gui.bns.Fragment;
 import me.ichun.mods.ichunutil.client.gui.bns.Workspace;
 import me.ichun.mods.ichunutil.client.gui.bns.constraint.Constraint;
@@ -185,8 +183,11 @@ public abstract class Window<W extends Workspace<W>, V extends View<?>> extends 
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean wasFocused)
     {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if(isMouseOver(mouseX, mouseY)) //only return true if we're clicking on us
         {
             if(button == 0 && (canDrag() || canDragResize())) //dragging
@@ -211,7 +212,7 @@ public abstract class Window<W extends Workspace<W>, V extends View<?>> extends 
 
             if(edgeGrab == null) //we're not grabbing the window
             {
-                super.mouseClicked(mouseX, mouseY, button); //this calls setDragging();
+                super.mouseClicked(event, wasFocused); //this calls setDragging();
             }
 
             return true;
@@ -220,8 +221,10 @@ public abstract class Window<W extends Workspace<W>, V extends View<?>> extends 
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event)
     {
+        double mouseX = event.x();
+        double mouseY = event.y();
         if(edgeGrab != null)
         {
             if(edgeGrab.titleGrab && canBeDocked() && !parent.isDocked(this))
@@ -245,12 +248,14 @@ public abstract class Window<W extends Workspace<W>, V extends View<?>> extends 
             }
             edgeGrab = null;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double distX, double distY)
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double distX, double distY)
     {
+        double mouseX = event.x();
+        double mouseY = event.y();
         if(edgeGrab != null) //we're dragging a corner
         {
             if(edgeGrab.titleGrab)
@@ -303,7 +308,7 @@ public abstract class Window<W extends Workspace<W>, V extends View<?>> extends 
             }
             return true; //drag is handled
         }
-        return super.mouseDragged(mouseX, mouseY, button, distX, distY);
+        return super.mouseDragged(event, distX, distY);
     }
 
     public void dragResize(double mouseX, double mouseY, EdgeGrab grab)
@@ -390,7 +395,7 @@ public abstract class Window<W extends Workspace<W>, V extends View<?>> extends 
         //render dock highlight
         renderDockHighlight(graphics, mouseX, mouseY, partialTick);
 
-        setScissor();
+        setScissor(graphics);
 
         //render our background
         renderBackground(graphics);
@@ -402,33 +407,27 @@ public abstract class Window<W extends Workspace<W>, V extends View<?>> extends 
         //render the current view
         currentView.render(graphics, mouseX, mouseY, partialTick);
 
-        endScissor();
+        endScissor(graphics);
     }
 
     public void renderBackground(GuiGraphics graphics)
     {
         if(renderMinecraftStyle() > 0)
         {
-            PoseStack stack = graphics.pose();
-            //draw the corners
-            VertexConsumer vertexConsumer = RenderHelper.startDrawBatch(resourceHorse());
-
             //fill space
-            RenderHelper.drawBatch(stack, vertexConsumer, getLeft() + 4, getTop() + 4, width - 8, height - 8, 0, 82D/256D, 166D/256D, 20D/256D, 68D/256D); //fill space
+            graphics.blit(resourceHorse(), getLeft() + 4, getTop() + 4, width - 8, height - 8, 82f/256f, 20f/256f, 166f/256f, 68f/256f); //fill space
 
             //draw borders
-            RenderHelper.drawBatch(stack, vertexConsumer, getLeft(), getTop() + 4, 4, height - 8, 0, 0D/256D, 4D/256D, 4D/256D, 162D/256D); //left border
-            RenderHelper.drawBatch(stack, vertexConsumer, getLeft() + 4, getTop(), width - 8, 4, 0, 4D/256D, 172D/256D, 0D/256D, 4D/256D); //top border
-            RenderHelper.drawBatch(stack, vertexConsumer, getRight() - 4, getTop() + 4, 4, height - 8, 0, 172D/256D, 176D/256D, 4D/256D, 162D/256D); //right border
-            RenderHelper.drawBatch(stack, vertexConsumer, getLeft() + 4, getBottom() - 4, width - 8, 4, 0, 4D/256D, 172D/256D, 162D/256D, 166D/256D); //bottom border
+            graphics.blit(resourceHorse(), getLeft(), getTop() + 4, 4, height - 8, 0f, 4f/256f, 4f/256f, 162f/256f); //left border
+            graphics.blit(resourceHorse(), getLeft() + 4, getTop(), width - 8, 4, 4f/256f, 0f, 172f/256f, 4f/256f); //top border
+            graphics.blit(resourceHorse(), getRight() - 4, getTop() + 4, 4, height - 8, 172f/256f, 4f/256f, 176f/256f, 162f/256f); //right border
+            graphics.blit(resourceHorse(), getLeft() + 4, getBottom() - 4, width - 8, 4, 4f/256f, 162f/256f, 172f/256f, 166f/256f); //bottom border
 
             //draw corners
-            RenderHelper.drawBatch(stack, vertexConsumer, getLeft(), getTop(), 4, 4, 0, 0D/256D, 4D/256D, 0D/256D, 4D/256D); //top left
-            RenderHelper.drawBatch(stack, vertexConsumer, getRight() - 4, getTop(), 4, 4, 0, 172D/256D, 176D/256D, 0D/256D, 4D/256D); //top right
-            RenderHelper.drawBatch(stack, vertexConsumer, getLeft(), getBottom() - 4, 4, 4, 0, 0D/256D, 4D/256D, 162D/256D, 166D/256D); //bottom left
-            RenderHelper.drawBatch(stack, vertexConsumer, getRight() - 4, getBottom() - 4, 4, 4, 0, 172D/256D, 176D/256D, 162D/256D, 166D/256D); //bottom right
-
-            RenderHelper.endDrawBatch();
+            graphics.blit(resourceHorse(), getLeft(), getTop(), 4, 4, 0f, 0f, 4f/256f, 4f/256f); //top left
+            graphics.blit(resourceHorse(), getRight() - 4, getTop(), 4, 4, 172f/256f, 0f, 176f/256f, 4f/256f); //top right
+            graphics.blit(resourceHorse(), getLeft(), getBottom() - 4, 4, 4, 0f, 162f/256f, 4f/256f, 166f/256f); //bottom left
+            graphics.blit(resourceHorse(), getRight() - 4, getBottom() - 4, 4, 4, 172f/256f, 162f/256f, 176f/256f, 166f/256f); //bottom right
         }
         else
         {
@@ -596,9 +595,9 @@ public abstract class Window<W extends Workspace<W>, V extends View<?>> extends 
     }
 
     @Override
-    public void resetScissorToParent()
+    public void resetScissorToParent(net.minecraft.client.gui.GuiGraphics graphics)
     {
-        endScissor();
+        endScissor(graphics);
     }
 
     @Override

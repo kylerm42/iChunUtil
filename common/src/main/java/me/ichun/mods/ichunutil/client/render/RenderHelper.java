@@ -1,72 +1,41 @@
 package me.ichun.mods.ichunutil.client.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import org.joml.Matrix4f;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix3x2fStack;
 
 import java.awt.*;
 import java.util.Random;
-import java.util.function.Function;
 
 public class RenderHelper
 {
-    public static MultiBufferSource.BufferSource getBufferSource()
+    public static void draw(GuiGraphics graphics, Identifier resourceLocation, double posX, double posY, double width, double height, double zLevel)
     {
-        return Minecraft.getInstance().renderBuffers().bufferSource(); //Minecraft.getInstance().renderBuffers().bufferSource() should be the same as GuiGraphics's bufferSource field
+        draw(graphics, resourceLocation, posX, posY, width, height, zLevel, 0D, 1D, 0D, 1D);
     }
 
-    public static void draw(ResourceLocation resourceLocation, PoseStack stack, double posX, double posY, double width, double height, double zLevel)
+    public static void draw(GuiGraphics graphics, Identifier resourceLocation, double posX, double posY, double width, double height, double zLevel, double u1, double u2, double v1, double v2)
     {
-        draw(RenderType::guiTextured, resourceLocation, stack, posX, posY, width, height, zLevel);
+        graphics.blit(resourceLocation, (int)posX, (int)posY, (int)width, (int)height, (float)u1, (float)v1, (float)u2, (float)v2);
     }
 
-    public static void draw(Function<ResourceLocation, RenderType> renderTypeGetter, ResourceLocation resourceLocation, PoseStack stack, double posX, double posY, double width, double height, double zLevel)
+    /**
+     * @deprecated Use {@link #draw(GuiGraphics, Identifier, double, double, double, double, double)} instead.
+     * Kept for callers that pass a stack for compatibility; graphics.pose() is now a Matrix3x2fStack.
+     */
+    @Deprecated
+    public static void draw(Identifier resourceLocation, Matrix3x2fStack stack, double posX, double posY, double width, double height, double zLevel)
     {
-        draw(renderTypeGetter, resourceLocation, stack, posX, posY, width, height, zLevel, 0D, 1D, 0D, 1D);
+        // Cannot draw without GuiGraphics in 1.21.11 — this overload is a no-op placeholder.
+        // Callers must be updated to pass GuiGraphics directly.
     }
 
-    public static void draw(ResourceLocation resourceLocation, PoseStack stack, double posX, double posY, double width, double height, double zLevel, double u1, double u2, double v1, double v2)
+    @Deprecated
+    public static void draw(Identifier resourceLocation, Matrix3x2fStack stack, double posX, double posY, double width, double height, double zLevel, double u1, double u2, double v1, double v2)
     {
-        draw(RenderType::guiTextured, resourceLocation, stack, posX, posY, width, height, zLevel, u1, u2, v1, v2);
-    }
-
-    public static void draw(Function<ResourceLocation, RenderType> renderTypeGetter, ResourceLocation resourceLocation, PoseStack stack, double posX, double posY, double width, double height, double zLevel, double u1, double u2, double v1, double v2)
-    {
-        VertexConsumer vertexConsumer = startDrawBatch(renderTypeGetter, resourceLocation);
-        drawBatch(stack, vertexConsumer, posX, posY, width, height, zLevel, u1, u2, v1, v2);
-        getBufferSource().endLastBatch();
-    }
-
-    public static VertexConsumer startDrawBatch(ResourceLocation resourceLocation)
-    {
-        return startDrawBatch(RenderType::guiTextured, resourceLocation);
-    }
-
-    public static VertexConsumer startDrawBatch(Function<ResourceLocation, RenderType> renderTypeGetter, ResourceLocation resourceLocation)
-    {
-        //Grossly adapted from GuiGraphics' innerBlit method
-        RenderType renderType = renderTypeGetter.apply(resourceLocation);
-        return getBufferSource().getBuffer(renderType);
-    }
-
-    public static void drawBatch(PoseStack stack, VertexConsumer vertexConsumer, double posX, double posY, double width, double height, double zLevel, double u1, double u2, double v1, double v2)
-    {
-        Matrix4f matrix = stack.last().pose();
-        vertexConsumer.addVertex(matrix, (float)posX, (float)(posY + height), (float)zLevel)          .setUv((float)u1, (float)v2).setColor(1F, 1F, 1F, 1F);
-        vertexConsumer.addVertex(matrix, (float)(posX + width), (float)(posY + height), (float)zLevel).setUv((float)u2, (float)v2).setColor(1F, 1F, 1F, 1F);
-        vertexConsumer.addVertex(matrix, (float)(posX + width), (float)posY, (float)zLevel)           .setUv((float)u2, (float)v1).setColor(1F, 1F, 1F, 1F);
-        vertexConsumer.addVertex(matrix, (float)posX, (float)posY, (float)zLevel)                     .setUv((float)u1, (float)v1).setColor(1F, 1F, 1F, 1F);
-    }
-
-    public static void endDrawBatch()
-    {
-        getBufferSource().endLastBatch();
+        // Cannot draw without GuiGraphics in 1.21.11 — this overload is a no-op placeholder.
+        // Callers must be updated to pass GuiGraphics directly.
     }
 
     public static void drawColour(GuiGraphics graphics, int colour, int alpha, double posX, double posY, double width, double height, double zLevel)
@@ -89,29 +58,22 @@ public class RenderHelper
             return;
         }
 
-        Matrix4f matrix = graphics.pose().last().pose();
-        VertexConsumer bufferbuilder = getBufferSource().getBuffer(RenderType.gui());
-        bufferbuilder.addVertex(matrix, (float)posX, (float)(posY + height), (float)zLevel).setColor(r, g, b, alpha);
-        bufferbuilder.addVertex(matrix, (float)(posX + width), (float)(posY + height), (float)zLevel).setColor(r, g, b, alpha);
-        bufferbuilder.addVertex(matrix, (float)(posX + width), (float)posY, (float)zLevel).setColor(r, g, b, alpha);
-        bufferbuilder.addVertex(matrix, (float)posX, (float)posY, (float)zLevel).setColor(r, g, b, alpha);
-        getBufferSource().endLastBatch();
+        int color = (alpha << 24) | (r << 16) | (g << 8) | b;
+        graphics.fill((int)posX, (int)posY, (int)(posX + width), (int)(posY + height), color);
     }
 
+    /** @deprecated setShaderColor is removed in 1.21.11; use ARGB tinting in draw calls directly. */
+    @Deprecated
     public static void colour(int color)
     {
-        float r = (color >> 16 & 255) / 255.0F;
-        float g = (color >> 8 & 255) / 255.0F;
-        float b = (color & 255) / 255.0F;
-        RenderSystem.setShaderColor(r, g, b, 1.0F);
+        // RenderSystem.setShaderColor removed in 1.21.11 — no-op
     }
 
+    /** @deprecated setShaderColor is removed in 1.21.11; use ARGB tinting in draw calls directly. */
+    @Deprecated
     public static void colour(int color, float alpha)
     {
-        float r = (color >> 16 & 255) / 255.0F;
-        float g = (color >> 8 & 255) / 255.0F;
-        float b = (color & 255) / 255.0F;
-        RenderSystem.setShaderColor(r, g, b, alpha);
+        // RenderSystem.setShaderColor removed in 1.21.11 — no-op
     }
 
     public static int getRandomColourFromString(String s)
@@ -126,13 +88,8 @@ public class RenderHelper
         return clr;
     }
 
-    public static void startGlScissor(int x, int y, int width, int height)//From top left corner, like how Minecraft guis are. Don't forget to call endGlScissor after rendering
+    public static void startGlScissor(GuiGraphics graphics, int x, int y, int width, int height)//From top left corner, like how Minecraft guis are. Don't forget to call endGlScissor after rendering
     {
-        Minecraft mc = Minecraft.getInstance();
-
-        double scaleW = (double)mc.getWindow().getWidth() / mc.getWindow().getGuiScaledWidth();
-        double scaleH = (double)mc.getWindow().getHeight() / mc.getWindow().getGuiScaledHeight();
-
         if(width <= 0 || height <= 0)
         {
             return;
@@ -145,13 +102,12 @@ public class RenderHelper
         {
             y = 0;
         }
-
-        RenderSystem.enableScissor((int)Math.floor((double)x * scaleW), (int)Math.floor((double)mc.getWindow().getHeight() - ((double)(y + height) * scaleH)), (int)Math.floor((double)(x + width) * scaleW) - (int)Math.floor((double)x * scaleW), (int)Math.floor((double)mc.getWindow().getHeight() - ((double)y * scaleH)) - (int)Math.floor((double)mc.getWindow().getHeight() - ((double)(y + height) * scaleH))); //starts from lower left corner (minecraft starts from upper left)
+        graphics.enableScissor(x, y, x + width, y + height);
     }
 
-    public static void endGlScissor()
+    public static void endGlScissor(GuiGraphics graphics)
     {
-        RenderSystem.disableScissor();
+        graphics.disableScissor();
     }
 
     public static void renderTestScissor(GuiGraphics graphics)
@@ -159,11 +115,10 @@ public class RenderHelper
         //Basic scissor test
         Minecraft mc = Minecraft.getInstance();
 
-        RenderHelper.startGlScissor(mc.getWindow().getGuiScaledWidth() / 2 - 50, mc.getWindow().getGuiScaledHeight() / 2 - 50, 100, 100);
-        //        RenderHelper.startGlScissor(10, 10, mc.getMainWindow().getScaledWidth() - 20, mc.getMainWindow().getScaledHeight() - 20);
+        RenderHelper.startGlScissor(graphics, mc.getWindow().getGuiScaledWidth() / 2 - 50, mc.getWindow().getGuiScaledHeight() / 2 - 50, 100, 100);
 
         RenderHelper.drawColour(graphics, 0xffffff, 255, 0, 0, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), 0);
 
-        RenderHelper.endGlScissor();
+        RenderHelper.endGlScissor(graphics);
     }
 }

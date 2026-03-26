@@ -167,7 +167,7 @@ public class ElementTextWrapper extends Element<Fragment<?>>
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) //we can't click on this
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean wasFocused) //we can't click on this
     {
         return false;
     }

@@ -46,7 +46,7 @@ public abstract class View<P extends Window<?,?>> extends Fragment<P>
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
-        setScissor();
+        setScissor(graphics);
         //render our background
         renderBackground(graphics);
 
@@ -56,7 +56,7 @@ public abstract class View<P extends Window<?,?>> extends Fragment<P>
             element.render(graphics, mouseX, mouseY, partialTick);
         }
 
-        resetScissorToParent();
+        resetScissorToParent(graphics);
     }
 
     public void renderBackground(GuiGraphics graphics)

@@ -1,7 +1,5 @@
 package me.ichun.mods.ichunutil.client.gui.bns.window.view.element;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import me.ichun.mods.ichunutil.client.gui.bns.Fragment;
 import me.ichun.mods.ichunutil.client.gui.bns.Workspace;
 import me.ichun.mods.ichunutil.common.iChunUtil;
@@ -11,14 +9,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -88,11 +85,11 @@ public class ElementTextField extends Element<Fragment<?>>
     private String defaultText = "";
     private int maxStringLength = 32767;
     private Predicate<String> validator = s -> true;
-    private BiFunction<String, Integer, FormattedCharSequence> textFormatter = (s, cursorPos) -> FormattedCharSequence.forward(s, Style.EMPTY);
     private @Nullable Consumer<String> responder;
     private @Nullable Consumer<String> enterResponder;
 
     private int lastLeft;
+
     private int lastTop;
 
     public ElementTextField(@NotNull Fragment<?> parent)
@@ -140,12 +137,6 @@ public class ElementTextField extends Element<Fragment<?>>
         return (T)this;
     }
 
-    public <T extends ElementTextField> T setTextFormatter(BiFunction<String, Integer, FormattedCharSequence> textFormatter)
-    {
-        this.textFormatter = textFormatter;
-        return (T)this;
-    }
-
     @Override
     public void init()
     {
@@ -155,7 +146,6 @@ public class ElementTextField extends Element<Fragment<?>>
         widget.setValue(defaultText);
         widget.setFilter(validator);
         widget.setResponder(responder);
-        widget.setFormatter(textFormatter);
         //        children.add(widget);
         adjustWidget();
 
@@ -196,7 +186,6 @@ public class ElementTextField extends Element<Fragment<?>>
         }
         else
         {
-            PoseStack stack = graphics.pose();
             int[] colour;
             if(isMouseOver(mouseX, mouseY))
             {
@@ -211,7 +200,6 @@ public class ElementTextField extends Element<Fragment<?>>
             widget.setBordered(false);
             widget.render(graphics, mouseX, mouseY, partialTick);
         }
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
     }
 
     @Override
@@ -243,10 +231,10 @@ public class ElementTextField extends Element<Fragment<?>>
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int p_keyPressed_2_, int p_keyPressed_3_)
+    public boolean keyPressed(KeyEvent event)
     {
-        boolean flag = super.keyPressed(keyCode, p_keyPressed_2_, p_keyPressed_3_);
-        if((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) && enterResponder != null)
+        boolean flag = super.keyPressed(event);
+        if((event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) && enterResponder != null)
         {
             enterResponder.accept(getText());
         }
@@ -254,20 +242,20 @@ public class ElementTextField extends Element<Fragment<?>>
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    public boolean mouseClicked(MouseButtonEvent event, boolean wasFocused)
     {
-        if(isMouseOver(mouseX, mouseY))
+        if(isMouseOver(event.x(), event.y()))
         {
             focus();
-            if(button == GLFW.GLFW_MOUSE_BUTTON_RIGHT)
+            if(event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT)
             {
                 widget.setValue("");
             }
-            else if(button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE)
+            else if(event.button() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE)
             {
                 widget.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
             }
-            widget.mouseClicked(mouseX, mouseY, button);
+            widget.mouseClicked(event, wasFocused);
             return true;
         }
         return false;

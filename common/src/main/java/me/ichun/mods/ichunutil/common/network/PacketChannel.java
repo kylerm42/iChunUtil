@@ -5,7 +5,7 @@ import me.ichun.mods.ichunutil.common.iChunUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -17,12 +17,12 @@ import java.util.Optional;
 
 public abstract class PacketChannel
 {
-    protected final ResourceLocation channelId;
+    protected final Identifier channelId;
     protected final Object2ByteOpenHashMap<Class<? extends AbstractPacket>> clzToId;
     protected final Class<? extends AbstractPacket>[] idToClz;
 
     @SafeVarargs
-    public PacketChannel(ResourceLocation name, Class<? extends AbstractPacket>...packetTypes)
+    public PacketChannel(Identifier name, Class<? extends AbstractPacket>...packetTypes)
     {
         channelId = name;
 

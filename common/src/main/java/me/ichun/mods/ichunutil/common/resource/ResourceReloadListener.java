@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import me.ichun.mods.ichunutil.common.iChunUtil;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.ExtraCodecs;
@@ -25,16 +25,16 @@ public class ResourceReloadListener<T> extends SimpleJsonResourceReloadListener<
 
     private final Class<T> classType;
     private final Gson parser;
-    public final ResourceLocation id;
+    public final Identifier id;
     private T defaultObj = null;
-    public HashMap<ResourceLocation, T> objects = new HashMap<>();
+    public HashMap<Identifier, T> objects = new HashMap<>();
 
-    public ResourceReloadListener(String resourceFolder, ResourceLocation id, Class<T> classType)
+    public ResourceReloadListener(String resourceFolder, Identifier id, Class<T> classType)
     {
         this(DEFAULT_GSON, resourceFolder, id, classType);
     }
 
-    public ResourceReloadListener(Gson gsonParser, String resourceFolder, ResourceLocation id, Class<T> classType)
+    public ResourceReloadListener(Gson gsonParser, String resourceFolder, Identifier id, Class<T> classType)
     {
         super(ExtraCodecs.JSON, FileToIdConverter.json(resourceFolder));
 
@@ -52,7 +52,7 @@ public class ResourceReloadListener<T> extends SimpleJsonResourceReloadListener<
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> json, ResourceManager iResourceManager, ProfilerFiller iProfiler)
+    protected void apply(Map<Identifier, JsonElement> json, ResourceManager iResourceManager, ProfilerFiller iProfiler)
     {
         json.forEach((k, v) -> {
             try
@@ -67,7 +67,7 @@ public class ResourceReloadListener<T> extends SimpleJsonResourceReloadListener<
     }
 
     @Nullable
-    public T get(ResourceLocation key)
+    public T get(Identifier key)
     {
         return objects.containsKey(key) ? objects.get(key) : defaultObj;
     }
